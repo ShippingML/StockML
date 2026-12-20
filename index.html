@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
   --bg:#F4F6FA;--bg2:#FFFFFF;--bg3:#EEF1F8;--bg4:#E2E7F0;
@@ -24,7 +25,6 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
-/* SIDEBAR */
 .sidebar{position:fixed;left:0;top:0;width:224px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;box-shadow:var(--shadow-sm);}
 .logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#1D5FB4 0%,#1A4A8A 100%);}
 .logo-badge{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.65);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
@@ -36,9 +36,16 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .nav-item:hover{background:var(--bg3);color:var(--text);}
 .nav-item.active{background:var(--blue-d);color:var(--blue);font-weight:500;border:1px solid var(--blue-b);}
 .nav-icon{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.5;}
-.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);line-height:1.8;background:var(--bg3);}
+.sidebar-footer{padding:16px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);line-height:2;background:var(--bg3);}
+.author{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-d);border:1px solid var(--blue-b);border-radius:8px;padding:5px 12px;letter-spacing:0.3px;}
 
-/* MAIN */
+.excel-box{margin:10px 12px 4px;padding:14px 14px 15px;background:linear-gradient(135deg,#EAF6EE 0%,#DFF3E6 100%);border:1px solid var(--green-b);border-radius:12px;}
+.excel-box-lbl{font-size:10.5px;color:#1A8C5B;font-weight:600;letter-spacing:0.3px;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.btn-excel{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:9px 10px;background:#1A8C5B;color:#fff;border:none;border-radius:8px;font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(26,140,91,0.25);}
+.btn-excel:hover{background:#157A4F;transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,140,91,0.32);}
+.btn-excel:active{transform:translateY(0);}
+.btn-excel svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;flex-shrink:0;}
+
 .main{margin-left:224px;padding:28px 32px;min-height:100vh;}
 .page{display:none;}
 .page.active{display:block;animation:fi .2s ease;}
@@ -50,7 +57,6 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-/* KPI */
 .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px;}
 .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 18px 14px;position:relative;overflow:visible;box-shadow:var(--shadow-sm);}
 .kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
@@ -62,25 +68,20 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .kpi-val.a{color:var(--amber);}
 .kpi-sub{font-size:11px;color:var(--text3);margin-top:5px;}
 
-/* CARD */
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow-sm);position:relative;overflow:visible;}
 .card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .card-title-left{display:flex;align-items:center;gap:8px;flex:1;}
 .tag{font-size:10px;color:var(--text3);background:var(--bg3);padding:3px 9px;border-radius:5px;border:1px solid var(--border2);font-family:var(--mono);}
 .g2{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:14px;}
 
-/* SAVE BUTTON on each widget */
 .btn-jpg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid var(--blue-b);background:var(--blue-d);color:var(--blue);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .15s;flex-shrink:0;white-space:nowrap;}
 .btn-jpg:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
 .btn-jpg svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0;}
-
-/* KPI save button — top-right corner */
 .kpi-save{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;border:1px solid var(--blue-b);background:var(--blue-d);color:var(--blue);font-size:10px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .15s;opacity:0;}
 .kpi:hover .kpi-save{opacity:1;}
 .kpi-save:hover{background:var(--blue);color:#fff;}
 .kpi-save svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;}
 
-/* GRIDS */
 .leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;}
 .li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
 .lsq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
@@ -91,14 +92,12 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .bfill{height:100%;border-radius:5px;transition:width .5s ease;}
 .bamt{font-family:var(--mono);font-size:11px;color:var(--text2);width:96px;text-align:right;flex-shrink:0;}
 
-/* CHIPS */
 .chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid transparent;}
 .cup{background:var(--green-d);color:var(--green);border-color:var(--green-b);}
 .cdown{background:var(--red-d);color:var(--red);border-color:var(--red-b);}
 .cflat{background:var(--bg3);color:var(--gray);border-color:var(--border2);}
 .cnone{background:var(--blue-d);color:var(--blue);border-color:var(--blue-b);}
 
-/* TABLE */
 .tbl-wrap{overflow-x:auto;overflow-y:auto;max-height:520px;}
 table{width:100%;border-collapse:collapse;font-size:12px;}
 th{position:sticky;top:0;background:var(--bg3);color:var(--text3);font-weight:600;font-size:11px;text-align:right;padding:10px 11px;border-bottom:1.5px solid var(--border2);z-index:5;}
@@ -114,7 +113,6 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
 .pos{color:var(--green);font-weight:600;}
 .zero{color:var(--text3);}
 
-/* INSIGHT */
 .ins{border-left:4px solid;padding:12px 16px;border-radius:0 10px 10px 0;margin-bottom:10px;position:relative;}
 .ins.r{border-color:var(--red);background:var(--red-d);}
 .ins.g{border-color:var(--green);background:var(--green-d);}
@@ -128,12 +126,10 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
 .ins.a .ins-t{color:var(--amber);}
 .ins.b .ins-t{color:var(--blue);}
 
-/* STAT */
 .srow{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--bg3);border-radius:8px;margin-bottom:7px;border:1px solid var(--border);}
 .sk{font-size:12px;color:var(--text2);}
 .sv{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text);}
 
-/* TOAST */
 .toast{position:fixed;bottom:24px;right:24px;z-index:999;background:#1C2340;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,0.2);opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
 .toast.show{opacity:1;transform:translateY(0);}
 
@@ -143,7 +139,7 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
 
 @media(max-width:900px){
   .sidebar{width:58px;}
-  .logo-title,.logo-sub,.logo-badge,.nav-item span,.sidebar-footer{display:none;}
+  .logo-title,.logo-sub,.logo-badge,.nav-item span,.sidebar-footer,.excel-box{display:none;}
   .main{margin-left:58px;padding:16px;}
   .kpi-grid{grid-template-columns:repeat(2,1fr);}
   .g2{grid-template-columns:1fr;}
@@ -181,71 +177,88 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
       <span>ข้อเสนอแนะ</span>
     </button>
   </nav>
-  <div class="sidebar-footer">ข้อมูล SAP<br>ธ.ค. 67 – ก.ค. 69<br>14 แผนก · 8 รอบ<br><br><strong style="color:var(--blue);font-size:12px;">จัดทำโดย Thana Store</strong></div>
+
+  <div class="excel-box">
+    <div class="excel-box-lbl">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      ดาวน์โหลดข้อมูล
+    </div>
+    <button class="btn-excel" onclick="exportExcel()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      บันทึกไฟล์ Excel (.xlsx)
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    ข้อมูล SAP<br>
+    ธ.ค. 67 – ธ.ค. 69<br>
+    10 แผนก · 14 รอบ<br>
+    <span class="author">จัดทำโดย Thana Store</span>
+  </div>
 </div>
 
 <main class="main">
 
-<!-- ======= OVERVIEW ======= -->
+<!-- OVERVIEW -->
 <div class="page active" id="page-overview">
   <div class="page-header">
     <div>
       <div class="page-title">ภาพรวมสต๊อคอะไหล่รายแผนก ML</div>
-      <div class="page-subtitle">Stock อะไหล่คลังพัสดุมิตรลาว · ข้อมูล SAP ล่าสุด ณ 14 ก.ค. 2569 · <span style="color:var(--blue);font-weight:500;">ผู้จัดทำโดย Thana</span></div>
+      <div class="page-subtitle">Stock อะไหล่คลังพัสดุมิตรลาว · ข้อมูล SAP ล่าสุด ณ 19 ธ.ค. 2569 · ไม่รวมสต๊อคน้ำมัน · <span style="color:var(--blue);font-weight:600;">จัดทำโดย Thana Store</span></div>
     </div>
-    <span class="badge"><span class="dot"></span>อัปเดต 14 ก.ค. 2569</span>
+    <span class="badge"><span class="dot"></span>อัปเดต 19 ธ.ค. 2569</span>
   </div>
 
-  <!-- KPI GRID — each kpi has its own save button -->
-  <div class="kpi-grid" id="kpiGrid">
+  <div class="kpi-grid">
     <div class="kpi" id="kpi0">
       <div class="kpi-accent" style="background:#1D5FB4;"></div>
       <button class="kpi-save" onclick="saveEl('kpi0','KPI_มูลค่ารวม')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button>
       <div class="kpi-lbl">มูลค่าสต๊อครวม ณ ปัจจุบัน</div>
-      <div class="kpi-val b">4,570,400</div>
-      <div class="kpi-sub">บาท · ณ 14 ก.ค. 2569</div>
+      <div class="kpi-val b">6,271,242</div>
+      <div class="kpi-sub">บาท · ณ 19 ธ.ค. 2569 (ไม่รวมน้ำมัน)</div>
     </div>
     <div class="kpi" id="kpi1">
       <div class="kpi-accent" style="background:#C0392B;"></div>
       <button class="kpi-save" onclick="saveEl('kpi1','KPI_ผลต่าง')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button>
-      <div class="kpi-lbl">ผลต่าง มิ.ย. → ก.ค. 69</div>
-      <div class="kpi-val r">-233,185</div>
-      <div class="kpi-sub">บาท · สต๊อครวมลดลง</div>
+      <div class="kpi-lbl">ผลต่าง 5 ธ.ค. → 19 ธ.ค. 69</div>
+      <div class="kpi-val r">-15,771</div>
+      <div class="kpi-sub">บาท · ลดลง 0.3%</div>
     </div>
     <div class="kpi" id="kpi2">
       <div class="kpi-accent" style="background:#B06010;"></div>
       <button class="kpi-save" onclick="saveEl('kpi2','KPI_แผนกสูงสุด')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button>
       <div class="kpi-lbl">แผนกสต๊อคสูงสุด</div>
       <div class="kpi-val a">ลูกหีบ</div>
-      <div class="kpi-sub">937,781 บาท (20.5%)</div>
+      <div class="kpi-sub">1,758,799 บาท · 28.0%</div>
     </div>
     <div class="kpi" id="kpi3">
       <div class="kpi-accent" style="background:#C0392B;"></div>
       <button class="kpi-save" onclick="saveEl('kpi3','KPI_ลดลงสะสม')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button>
       <div class="kpi-lbl">ลดลงจากต้นงวด ธ.ค. 67</div>
-      <div class="kpi-val r">-71.7%</div>
-      <div class="kpi-sub">จาก 16,155,653 บาท</div>
+      <div class="kpi-val r">-53.5%</div>
+      <div class="kpi-sub">จาก 13,477,723 บาท</div>
     </div>
     <div class="kpi" id="kpi4">
       <div class="kpi-accent" style="background:#C0392B;"></div>
       <button class="kpi-save" onclick="saveEl('kpi4','KPI_ลดมากสุด')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button>
-      <div class="kpi-lbl">แผนกลดลงมากสุด (ก.ค.)</div>
-      <div class="kpi-val r">เครื่องมือเกษตร</div>
-      <div class="kpi-sub">-223,127 บาท (น้ำมัน)</div>
+      <div class="kpi-lbl">แผนกลดลงมากสุด (19 ธ.ค.)</div>
+      <div class="kpi-val r">บำรุงเครื่องกล</div>
+      <div class="kpi-sub">-21,692 บาท</div>
     </div>
   </div>
 
   <div class="g2">
-    <div class="card" id="cardTrendOv">
+    <div class="card" id="cardTrendOv" style="display:flex;flex-direction:column;">
       <div class="card-title">
-        <div class="card-title-left">แนวโน้มมูลค่าสต๊อครวม 8 รอบ<span class="tag">TREND LINE</span></div>
+        <div class="card-title-left">แนวโน้มมูลค่าสต๊อครวม 14 รอบ<span class="tag">TREND LINE</span></div>
         <button class="btn-jpg" onclick="saveEl('cardTrendOv','กราฟแนวโน้มรวม')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>บันทึก JPG</button>
       </div>
-      <div style="position:relative;height:230px;"><canvas id="trendOv"></canvas></div>
+      <div style="font-size:11px;color:var(--text3);margin:-6px 0 8px;">ตัวเลขบนจุด = ยอดรวมสต๊อค (ล้านบาท) · แกนตั้งเริ่มที่ 0</div>
+      <div style="position:relative;flex:1;min-height:270px;"><canvas id="trendOv"></canvas></div>
     </div>
     <div class="card" id="cardPieOv">
       <div class="card-title">
-        <div class="card-title-left">สัดส่วนสต๊อค ณ 14 ก.ค. 69<span class="tag">DONUT</span></div>
+        <div class="card-title-left">สัดส่วนสต๊อค ณ 19 ธ.ค. 69<span class="tag">DONUT</span></div>
         <button class="btn-jpg" onclick="saveEl('cardPieOv','กราฟสัดส่วนสต๊อค')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>บันทึก JPG</button>
       </div>
       <div style="position:relative;height:190px;"><canvas id="pieOv"></canvas></div>
@@ -255,18 +268,18 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
 
   <div class="card" id="cardStatus">
     <div class="card-title">
-      <div class="card-title-left">สถานะแต่ละแผนก ณ ก.ค. 2569<span class="tag">STATUS CARDS</span></div>
+      <div class="card-title-left">สถานะแต่ละแผนก ณ ธ.ค. 2569<span class="tag">STATUS CARDS</span></div>
       <button class="btn-jpg" onclick="saveEl('cardStatus','การ์ดสถานะแผนก')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>บันทึก JPG</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" id="statusCards"></div>
   </div>
 </div>
 
-<!-- ======= TREND ======= -->
+<!-- TREND -->
 <div class="page" id="page-trend">
   <div class="page-header">
     <div><div class="page-title">แนวโน้มสต๊อครายช่วงเวลา</div>
-    <div class="page-subtitle">เปรียบเทียบ 8 รอบ ธ.ค. 2567 – ก.ค. 2569</div></div>
+    <div class="page-subtitle">เปรียบเทียบ 14 รอบ ธ.ค. 2567 – ธ.ค. 2569 (ไม่รวมสต๊อคน้ำมัน)</div></div>
   </div>
   <div class="card" id="cardTrendBar">
     <div class="card-title">
@@ -285,11 +298,11 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
   </div>
 </div>
 
-<!-- ======= DEPT ======= -->
+<!-- DEPT -->
 <div class="page" id="page-dept">
   <div class="page-header">
     <div><div class="page-title">เปรียบเทียบสต๊อครายแผนก</div>
-    <div class="page-subtitle">มูลค่าสต๊อคอะไหล่ ณ 14 ก.ค. 2569</div></div>
+    <div class="page-subtitle">มูลค่าสต๊อคอะไหล่ ณ 19 ธ.ค. 2569 (ไม่รวมสต๊อคน้ำมัน)</div></div>
   </div>
   <div class="card" id="cardHbar">
     <div class="card-title">
@@ -300,18 +313,18 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
   </div>
   <div class="card" id="cardChange">
     <div class="card-title">
-      <div class="card-title-left">ผลต่างมูลค่าสต๊อค มิ.ย. → ก.ค. 2569<span class="tag">CHANGE</span></div>
+      <div class="card-title-left">ผลต่างมูลค่าสต๊อค 5 ธ.ค. → 19 ธ.ค. 2569<span class="tag">CHANGE</span></div>
       <button class="btn-jpg" onclick="saveEl('cardChange','กราฟผลต่างสต๊อค')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>บันทึก JPG</button>
     </div>
     <div id="changeBars" class="bar-list" style="padding:6px 0;"></div>
   </div>
 </div>
 
-<!-- ======= TABLE ======= -->
+<!-- TABLE -->
 <div class="page" id="page-table">
   <div class="page-header">
     <div><div class="page-title">ตารางข้อมูลสต๊อคครบถ้วน</div>
-    <div class="page-subtitle">มูลค่าสต๊อคอะไหล่รายแผนก 8 รอบ (หน่วย: บาท) · <span style="color:var(--amber);font-weight:600;">★ คอลัมน์สีทอง = งวดล่าสุด ก.ค. 2569</span></div></div>
+    <div class="page-subtitle">มูลค่าสต๊อคอะไหล่รายแผนก 14 รอบ (หน่วย: บาท) · <span style="color:var(--amber);font-weight:600;">★ คอลัมน์สีทอง = งวดล่าสุด 19 ธ.ค. 2569</span></div></div>
   </div>
   <div class="card" id="cardTable">
     <div class="card-title">
@@ -322,99 +335,93 @@ td.new-col{color:var(--amber)!important;background:#FFFBF5!important;font-weight
       <table>
         <thead><tr>
           <th>#</th><th>แผนก</th><th>สถานะ</th>
-          <th>ธ.ค. 67</th><th>ม.ค. 69</th><th>ก.พ. 69</th>
-          <th>มี.ค. 69</th><th>เม.ย. 69</th><th>พ.ค. 69</th>
-          <th>มิ.ย. 69</th>
-          <th class="new-col">★ ก.ค. 69</th>
-          <th>ผลต่าง</th>
+          <th>ธ.ค. 67</th><th>ม.ค. 69</th><th>ก.พ. 69</th><th>มี.ค. 69</th>
+          <th>เม.ย. 69</th><th>พ.ค. 69</th><th>มิ.ย. 69</th><th>ก.ค. 69</th><th>ส.ค. 69</th><th>ก.ย. 69</th><th>พ.ย. 69</th><th>1 ธ.ค. 69</th><th>5 ธ.ค. 69</th>
+          <th class="new-col">★ 19 ธ.ค. 69</th><th>ผลต่าง</th>
         </tr></thead>
         <tbody id="tblBody"></tbody>
       </table>
     </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:10px;">หมายเหตุ: ข้อมูลชุดนี้ไม่รวมสต๊อคน้ำมัน (เครื่องมือเกษตร (น้ำมัน), งานรถตัดอ้อย (น้ำมัน)) ตามตาราง SAP ล่าสุด · แถว "รวมทั้งหมด" ใช้ยอดตามตาราง ผลรวมรายแผนกอาจต่างกัน ±1 บาทจากการปัดเศษ · ยอดรวม ธ.ค. 67 = 13,477,723 บาท (ผลรวม 10 แผนก) เพราะตัวเลข 16,155,653 ในตารางต้นฉบับยังรวมสต๊อคน้ำมันอยู่</div>
   </div>
 </div>
 
-<!-- ======= INSIGHT ======= -->
+<!-- INSIGHT -->
 <div class="page" id="page-insight">
   <div class="page-header">
     <div><div class="page-title">ข้อสังเกตและข้อเสนอแนะ</div>
-    <div class="page-subtitle">วิเคราะห์โดยผู้เชี่ยวชาญด้านพัสดุและคลังสินค้า · อัปเดต ก.ค. 2569</div></div>
+    <div class="page-subtitle">วิเคราะห์โดยผู้เชี่ยวชาญด้านพัสดุและคลังสินค้า · อัปเดต 19 ธ.ค. 2569</div></div>
   </div>
 
-  <div class="ins r" id="ins0">
-    <div class="ins-header"><div class="ins-t">⚠️ สต๊อครวมลดลง -233,185 บาท จากงวดก่อน</div><button class="btn-jpg" onclick="saveEl('ins0','ข้อสังเกต1')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อครวมลดลงจาก 4,803,586 เป็น 4,570,400 บาท สาเหตุหลักมาจากเครื่องมือเกษตร (น้ำมัน) ที่ลดลงอย่างรวดเร็ว และไฟฟ้าผลิตที่ลดลงต่อเนื่อง</div>
+  <div class="ins a" id="ins0">
+    <div class="ins-header"><div class="ins-t">⚡ สต๊อครวมทรงตัว -15,771 บาท (-0.3%) หลังเพิ่มขึ้นแรงตั้งแต่ พ.ย.</div><button class="btn-jpg" onclick="saveEl('ins0','ข้อสังเกต1')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">มูลค่าสต๊อครวมเปลี่ยนจาก 6,287,013 เป็น 6,271,242 บาท ในช่วง 14 วัน (5 ธ.ค. → 19 ธ.ค.) มีเพียง 3 จาก 10 แผนกที่เปลี่ยนแปลง ยังสูงกว่างวด ก.ย. 69 อยู่ 2,187,629 บาท (+53.6%) แต่ต่ำกว่าต้นงวด ธ.ค. 67 อยู่ 53.5%</div>
   </div>
   <div class="ins r" id="ins1">
-    <div class="ins-header"><div class="ins-t">⚠️ เครื่องมือเกษตร น้ำมัน (N2V) — ลดลงหนักสุด -223,127 บาท</div><button class="btn-jpg" onclick="saveEl('ins1','ข้อสังเกต2')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อคลดลงจาก 223,681 เหลือเพียง 555 บาท (ลด 99.8%) ในงวดเดียว ต้องตรวจสอบด่วนว่ามีการเบิกน้ำมันจำนวนมากหรือมีปัญหาข้อมูล SAP</div>
+    <div class="ins-header"><div class="ins-t">⚠️ บำรุงเครื่องกล (0800) — ลดลง -21,692 บาท (-2.6%)</div><button class="btn-jpg" onclick="saveEl('ins1','ข้อสังเกต2')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">มูลค่าสต๊อคลดจาก 835,262 เหลือ 813,570 บาท เป็นการลดครั้งที่ 2 ต่อจากช่วง พ.ย. รวมลดจากระดับ 890,952 บาทที่คงที่มานานแล้ว 77,382 บาท (-8.7%) สะท้อนการเบิกอะไหล่ใช้งานจริง ควรตรวจสอบรายการที่เบิกและความจำเป็นในการเติมสต๊อค</div>
   </div>
-  <div class="ins r" id="ins2">
-    <div class="ins-header"><div class="ins-t">⚠️ ไฟฟ้าผลิต (N2U) — ลดลงต่อเนื่อง -18,585 บาท</div><button class="btn-jpg" onclick="saveEl('ins2','ข้อสังเกต3')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อคลดลงจาก 147,593 เหลือ 129,008 บาท ควรตรวจสอบรายการอะไหล่ที่ถูกเบิกออกและวางแผนเติมสต๊อค</div>
+  <div class="ins g" id="ins2">
+    <div class="ins-header"><div class="ins-t">✅ เก็บเกี่ยว +4,324 บาท และ หม้อปั่น +1,596 บาท — เติมต่อเนื่อง</div><button class="btn-jpg" onclick="saveEl('ins2','ข้อสังเกต3')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">เก็บเกี่ยว (N2P) เพิ่มเป็น 1,093,930 บาท สูงสุดนับตั้งแต่ต้นงวด ธ.ค. 67 และหม้อปั่น (N2T) เพิ่มเป็น 1,479,981 บาท เป็นการเติมเล็กน้อยต่อเนื่องหลังจากเพิ่มแรงในงวดก่อน สอดคล้องกับการเตรียมความพร้อมก่อนฤดูผลิต</div>
   </div>
-  <div class="ins g" id="ins3">
-    <div class="ins-header"><div class="ins-t">✅ เก็บเกี่ยว (N2P) — เพิ่มขึ้น +8,110 บาท</div><button class="btn-jpg" onclick="saveEl('ins3','ข้อสังเกต4')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อคเพิ่มจาก 427,040 เป็น 435,150 บาท มีการรับอะไหล่เพิ่มเติม บ่งชี้การเตรียมพร้อมสำหรับฤดูเก็บเกี่ยว</div>
+  <div class="ins a" id="ins3">
+    <div class="ins-header"><div class="ins-t">⚡ สต๊อคกระจุกตัวใน 3 แผนก คิดเป็น 69.1% ของทั้งหมด</div><button class="btn-jpg" onclick="saveEl('ins3','ข้อสังเกต4')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">ลูกหีบ 1,758,799 บาท (28.0%), หม้อปั่น 1,479,981 บาท (23.6%) และเก็บเกี่ยว 1,093,930 บาท (17.4%) ควรเทียบกับแผนการใช้งานช่วงฤดูหีบอ้อย เพื่อไม่ให้เกิดสต๊อคค้างนาน</div>
   </div>
-  <div class="ins g" id="ins4">
-    <div class="ins-header"><div class="ins-t">✅ เครื่องมือเกษตร (N2V) — เพิ่มขึ้น +4,996 บาท</div><button class="btn-jpg" onclick="saveEl('ins4','ข้อสังเกต5')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อคเพิ่มจาก 9,631 เป็น 14,627 บาท สัญญาณที่ดีในการเติมสต๊อคอะไหล่ทั่วไป</div>
+  <div class="ins a" id="ins4">
+    <div class="ins-header"><div class="ins-t">⚡ แผนกสต๊อคต่ำที่ยังเสี่ยงขาดอะไหล่</div><button class="btn-jpg" onclick="saveEl('ins4','ข้อสังเกต5')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">ไฟฟ้าผลิต (N2U) เหลือ 64,765 บาท ไม่มีการเติมตั้งแต่ 16 พ.ย., เครื่องมือเกษตร (N2V) 3,799 บาท และห้องบรรจุ 744 บาท ควรประเมินความจำเป็นและสั่งซื้อล่วงหน้าก่อนเข้าสู่ฤดูผลิต</div>
   </div>
-  <div class="ins a" id="ins5">
-    <div class="ins-header"><div class="ins-t">⚡ ลูกหีบ (N2Q) — ยังสูงสุด ไม่มีการเคลื่อนไหว</div><button class="btn-jpg" onclick="saveEl('ins5','ข้อสังเกต6')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">มูลค่าสต๊อคคงเดิมที่ 937,781 บาท ต่อเนื่อง 3 งวด ควรประเมินว่าอะไหล่เหล่านี้ยังพร้อมใช้งานและเพียงพอสำหรับฤดูหีบอ้อยหน้าหรือไม่</div>
+  <div class="ins b" id="ins5">
+    <div class="ins-header"><div class="ins-t">ℹ️ 7 แผนกคงเดิมในงวดนี้</div><button class="btn-jpg" onclick="saveEl('ins5','ข้อสังเกต6')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">ลูกหีบ (1,758,799), หม้อเคี่ยว (606,236), ชลประทาน (297,515), เครื่องมือควบคุม (151,902), ไฟฟ้าผลิต, เครื่องมือเกษตร และห้องบรรจุ ไม่มีการเปลี่ยนแปลง โดยชลประทานนิ่งแล้วหลังลดลงต่อเนื่อง 3 งวด (-45.5% จาก 546,172 บาท)</div>
   </div>
   <div class="ins b" id="ins6">
-    <div class="ins-header"><div class="ins-t">ℹ️ 5 แผนกไม่มีการเคลื่อนไหวต่อเนื่อง</div><button class="btn-jpg" onclick="saveEl('ins6','ข้อสังเกต7')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
-    <div class="ins-b">ชลประทาน, บำรุงเครื่องกล, ห้องบรรจุ, ลูกหีบ และหม้อปั่น ไม่มีการเปลี่ยนแปลงในงวดนี้ ควรตรวจสอบสภาพอะไหล่และความต้องการใช้งานจริง</div>
+    <div class="ins-header"><div class="ins-t">ℹ️ ข้อมูลชุดนี้ไม่รวมสต๊อคน้ำมัน จึงไม่เทียบตรงกับตัวเลขชุดก่อนหน้า</div><button class="btn-jpg" onclick="saveEl('ins6','ข้อสังเกต7')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JPG</button></div>
+    <div class="ins-b">ตารางล่าสุดตัดเครื่องมือเกษตร (น้ำมัน) และงานรถตัดอ้อย (น้ำมัน) รวมถึงแผนกที่ไม่มีสต๊อคออกแล้ว ยอดรวมทุกงวดจึงเป็นตัวเลขไม่รวมน้ำมัน (เช่น ต้นงวด ธ.ค. 67 เป็น 13,477,723 บาท แทน 16,155,653 บาท)</div>
   </div>
 
   <div class="card" id="cardSummary">
     <div class="card-title">
-      <div class="card-title-left">สรุปตัวเลขสำคัญ งวด ก.ค. 2569<span class="tag">SUMMARY</span></div>
+      <div class="card-title-left">สรุปตัวเลขสำคัญ งวด 19 ธ.ค. 2569<span class="tag">SUMMARY</span></div>
       <button class="btn-jpg" onclick="saveEl('cardSummary','ตารางสรุปตัวเลข')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>บันทึก JPG</button>
     </div>
-    <div class="srow"><span class="sk">มูลค่าสต๊อครวม ณ 14 ก.ค. 2569</span><span class="sv" style="color:var(--blue);">4,570,400 บาท</span></div>
-    <div class="srow"><span class="sk">ผลต่างจากงวดก่อน (มิ.ย.)</span><span class="sv neg">-233,185 บาท</span></div>
-    <div class="srow"><span class="sk">แผนกสต๊อคเพิ่มขึ้น</span><span class="sv pos">2 แผนก (เก็บเกี่ยว, เครื่องมือเกษตร)</span></div>
-    <div class="srow"><span class="sk">แผนกสต๊อคลดลง</span><span class="sv neg">3 แผนก (เครื่องมือเกษตรน้ำมัน, ไฟฟ้าผลิต, เครื่องมือควบคุม)</span></div>
-    <div class="srow"><span class="sk">แผนกสต๊อคคงเดิม</span><span class="sv" style="color:var(--gray);">5 แผนก</span></div>
-    <div class="srow"><span class="sk">แผนกที่ไม่มีสต๊อค</span><span class="sv" style="color:var(--text3);">3 แผนก</span></div>
-    <div class="srow"><span class="sk">ลดลงสะสมจากต้นงวด ธ.ค. 67</span><span class="sv neg">-11,585,253 บาท (-71.7%)</span></div>
+    <div class="srow"><span class="sk">มูลค่าสต๊อครวม ณ 19 ธ.ค. 2569 (ไม่รวมน้ำมัน)</span><span class="sv" style="color:var(--blue);">6,271,242 บาท</span></div>
+    <div class="srow"><span class="sk">ผลต่างจากงวดก่อน (5 ธ.ค.)</span><span class="sv neg">-15,771 บาท</span></div>
+    <div class="srow"><span class="sk">แผนกสต๊อคเพิ่มขึ้น</span><span class="sv pos">2 แผนก (เก็บเกี่ยว +4,324, หม้อปั่น +1,596)</span></div>
+    <div class="srow"><span class="sk">แผนกสต๊อคลดลง</span><span class="sv neg">1 แผนก (บำรุงเครื่องกล -21,692)</span></div>
+    <div class="srow"><span class="sk">แผนกสต๊อคคงเดิม</span><span class="sv" style="color:var(--gray);">7 แผนก</span></div>
+    <div class="srow"><span class="sk">ลดลงสะสมจากต้นงวด ธ.ค. 67</span><span class="sv neg">-7,206,481 บาท (-53.5%)</span></div>
+    <div class="srow"><span class="sk">จัดทำโดย</span><span class="sv" style="color:var(--blue);">Thana Store</span></div>
   </div>
 </div>
 
 </main>
-
 <div class="toast" id="toast"></div>
 
 <script>
-// ---- DATA ----
 const D=[
-  {n:1,name:'เก็บเกี่ยว',loc:'N2P',v:[2085756,24332,313613,6396,255035,427040,427040,435150],diff:8110,st:'up'},
-  {n:2,name:'เครื่องมือเกษตร (น้ำมัน)',loc:'N2V',v:[2677929,159819,403295,211263,217837,128919,223681,555],diff:-223127,st:'down'},
-  {n:3,name:'เครื่องมือเกษตร',loc:'N2V',v:[1540761,13111,13111,9631,9631,9631,9631,14627],diff:4996,st:'up'},
-  {n:4,name:'ชลประทาน',loc:'0900',v:[599634,400939,400939,400939,548236,546172,546172,546172],diff:0,st:'flat'},
-  {n:5,name:'บำรุงเครื่องกล',loc:'0800',v:[1391449,942699,942699,890952,890952,890952,890952,890952],diff:0,st:'flat'},
-  {n:6,name:'ห้องบรรจุ',loc:'1400',v:[18957,744,744,744,744,744,744,744],diff:0,st:'flat'},
-  {n:7,name:'ไฟฟ้าผลิต',loc:'N2U',v:[268766,147593,147593,147593,147593,147593,147593,129008],diff:-18585,st:'down'},
-  {n:8,name:'ลูกหีบ',loc:'N2Q',v:[4096682,834228,1915758,1340187,1335111,937781,937781,937781],diff:0,st:'flat'},
-  {n:9,name:'เครื่องมือควบคุม',loc:'1100',v:[18957,145828,154287,154287,154287,156482,156482,151902],diff:-4580,st:'down'},
-  {n:10,name:'หม้อเคี่ยว',loc:'N2S',v:[1884662,597665,553960,541775,647699,616118,616118,616118],diff:0,st:'flat'},
-  {n:11,name:'หม้อปั่น',loc:'N2T',v:[1572099,948881,1035785,870392,870392,847392,847392,847392],diff:0,st:'flat'},
-  {n:12,name:'ซ่อมบำรุงไฟฟ้า',loc:'N2J',v:[0,0,0,0,0,0,0,0],diff:0,st:'none'},
-  {n:13,name:'หม้อต้ม',loc:'N2R',v:[0,0,0,0,0,0,0,0],diff:0,st:'none'},
-  {n:14,name:'งานรถตัดอ้อย (น้ำมัน)',loc:'N27',v:[0,1800931,1277787,2199205,3285930,0,0,0],diff:0,st:'none'},
+  {n:1,name:'เก็บเกี่ยว',loc:'N2P',v:[2085756,24332,313613,6396,255035,427040,427040,435150,581640,162862,511952,1089606,1089606,1093930],diff:4324,st:'up'},
+  {n:2,name:'เครื่องมือเกษตร',loc:'N2V',v:[1540761,13111,13111,9631,9631,9631,9631,14627,9631,9631,646,3799,3799,3799],diff:0,st:'flat'},
+  {n:3,name:'ชลประทาน',loc:'0900',v:[599634,400939,400939,400939,548236,546172,546172,546172,546172,546172,385108,373101,297515,297515],diff:0,st:'flat'},
+  {n:4,name:'บำรุงเครื่องกล',loc:'0800',v:[1391449,942699,942699,890952,890952,890952,890952,890952,890952,890952,835262,835262,835262,813570],diff:-21692,st:'down'},
+  {n:5,name:'ห้องบรรจุ',loc:'1400',v:[18957,744,744,744,744,744,744,744,744,744,744,744,744,744],diff:0,st:'flat'},
+  {n:6,name:'ไฟฟ้าผลิต',loc:'N2U',v:[268766,147593,147593,147593,147593,147593,147593,129008,129008,129008,64765,64765,64765,64765],diff:0,st:'flat'},
+  {n:7,name:'ลูกหีบ',loc:'N2Q',v:[4096682,834228,1915758,1340187,1335111,937781,937781,937781,937781,809876,754492,754492,1758799,1758799],diff:0,st:'flat'},
+  {n:8,name:'เครื่องมือควบคุม',loc:'1100',v:[18957,145828,154287,154287,154287,156482,156482,151902,151902,151902,151902,151902,151902,151902],diff:0,st:'flat'},
+  {n:9,name:'หม้อเคี่ยว',loc:'N2S',v:[1884662,597665,553960,541775,647699,616118,616118,616118,616118,571947,518466,606236,606236,606236],diff:0,st:'flat'},
+  {n:10,name:'หม้อปั่น',loc:'N2T',v:[1572099,948881,1035785,870392,870392,847392,847392,847392,847392,810518,985204,1478385,1478385,1479981],diff:1596,st:'up'},
 ];
-const PER=['ธ.ค. 67','ม.ค. 69','ก.พ. 69','มี.ค. 69','เม.ย. 69','พ.ค. 69','มิ.ย. 69','ก.ค. 69'];
-const TOT=[16155653,6016770,7159571,6773364,8363446,4708823,4803586,4570400];
-const PC=['#1D5FB4','#1A8C5B','#C0392B','#B06010','#6B3FA0','#0B7A60','#A52862','#5A6678'];
+const PER=['ธ.ค. 67','ม.ค. 69','ก.พ. 69','มี.ค. 69','เม.ย. 69','พ.ค. 69','มิ.ย. 69','ก.ค. 69','ส.ค. 69','ก.ย. 69','พ.ย. 69','1 ธ.ค. 69','5 ธ.ค. 69','19 ธ.ค. 69'];
+const TOT=[13477723,4056020,5478489,4362895,4859679,4579905,4579905,4569846,4711339,4083613,4208540,5358291,6287013,6271242];
+const PC=['#1D5FB4','#1A8C5B','#C0392B','#B06010','#6B3FA0','#0B7A60','#A52862','#5A6678','#2E9CCA','#D98E04','#8E44AD','#7F8C8D'];
 const BC={up:'#1A8C5B',down:'#C0392B',flat:'#8899BB',none:'#1D5FB4'};
 const SL={up:'เพิ่มขึ้น',down:'ลดลง',flat:'คงเดิม',none:'ไม่มี Stock'};
 const SC={up:'cup',down:'cdown',flat:'cflat',none:'cnone'};
-const fmt=v=>v===0?'—':v.toLocaleString('th-TH');
-const fmtd=v=>v>0?'+'+v.toLocaleString('th-TH'):v<0?v.toLocaleString('th-TH'):'—';
+const fmt=v=>v===0?'—':v.toLocaleString('th-TH',{maximumFractionDigits:0});
+const fmtd=v=>v>0?'+'+v.toLocaleString('th-TH',{maximumFractionDigits:0}):v<0?v.toLocaleString('th-TH',{maximumFractionDigits:0}):'—';
+const LAST=13;
 
 function go(p,b){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
@@ -423,50 +430,76 @@ function go(p,b){
   if(b)b.classList.add('active');
 }
 
-// ---- SAVE SINGLE ELEMENT AS JPG ----
-async function saveEl(id, name){
-  const el = document.getElementById(id);
-  if(!el){ showToast('ไม่พบ element'); return; }
+async function saveEl(id,name){
+  const el=document.getElementById(id);
+  if(!el){showToast('ไม่พบ element');return;}
   showToast('⏳ กำลังบันทึก "'+name+'"...');
   await new Promise(r=>setTimeout(r,80));
   try{
-    const canvas = await html2canvas(el,{
-      scale:2, useCORS:true, backgroundColor:'#ffffff',
-      logging:false,
-      onclone: doc => {
-        // hide all save buttons in the clone so they don't appear in the image
-        doc.querySelectorAll('.btn-jpg,.kpi-save').forEach(b=>b.style.display='none');
-      }
-    });
-    const link = document.createElement('a');
-    link.download = 'ML_Stock_'+name+'_ก.ค.69.jpg';
-    link.href = canvas.toDataURL('image/jpeg',0.96);
-    link.click();
+    const canvas=await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,
+      onclone:doc=>doc.querySelectorAll('.btn-jpg,.kpi-save').forEach(b=>b.style.display='none')});
+    const a=document.createElement('a');
+    a.download='ML_Stock_'+name+'_19ธ.ค.69.jpg';
+    a.href=canvas.toDataURL('image/jpeg',0.96);
+    a.click();
     showToast('✅ บันทึก "'+name+'" สำเร็จ!');
+  }catch(e){showToast('❌ เกิดข้อผิดพลาด');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function exportExcel(){
+  try{
+    const headers=['ลำดับ','Storage Loc.','แผนก',...PER,'ผลต่าง','สถานะ'];
+    const rows=D.map(d=>[d.n,d.loc,d.name,...d.v,d.diff,SL[d.st]]);
+    const totalRow=['','','รวมทั้งหมด',...TOT,TOT[LAST]-TOT[LAST-1],TOT[LAST]-TOT[LAST-1]>=0?'เพิ่มขึ้น':'ลดลง'];
+    const wsData=[
+      ['Stock อะไหล่คลังพัสดุมิตรลาว ML'],
+      ['จัดทำโดย Thana Store'],
+      [],
+      headers,
+      ...rows,
+      [],
+      totalRow
+    ];
+    const ws=XLSX.utils.aoa_to_sheet(wsData);
+    ws['!cols']=[{wch:6},{wch:10},{wch:26},...PER.map(()=>({wch:12})),{wch:12},{wch:12}];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:headers.length-1}},{s:{r:1,c:0},e:{r:1,c:headers.length-1}}];
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Stock อะไหล่ ML');
+    XLSX.writeFile(wb,'ML_Stock_อะไหล่_19ธ.ค.69.xlsx');
+    showToast('✅ บันทึกไฟล์ Excel สำเร็จ!');
   }catch(e){
     showToast('❌ เกิดข้อผิดพลาด: '+e.message);
   }
 }
 
-function showToast(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._timer);
-  t._timer=setTimeout(()=>t.classList.remove('show'),2500);
-}
-
-// ---- CHARTS ----
-const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toLocaleString('th-TH')+' บ.'}}}};
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>PER[i[0].dataIndex],label:c=>' '+c.parsed.y.toLocaleString('th-TH',{maximumFractionDigits:0})+' บ.'}}}};
 const gridC='rgba(0,0,0,0.05)',tickC='#8892AA';
 
-new Chart(document.getElementById('trendOv'),{type:'line',data:{labels:PER,datasets:[{data:TOT,borderColor:'#1D5FB4',backgroundColor:'rgba(29,95,180,0.07)',fill:true,tension:.35,pointRadius:PER.map((_,i)=>i===7?8:5),pointBackgroundColor:PER.map((_,i)=>i===7?'#B06010':'#1D5FB4'),borderWidth:2.5}]},options:{...baseOpts,scales:{x:{ticks:{color:tickC,font:{size:11}},grid:{display:false}},y:{ticks:{color:tickC,font:{size:10},callback:v=>(v/1e6).toFixed(1)+' ล.'},grid:{color:gridC}}}}});
+// multi-line period labels (month on line 1, year on line 2) so they never collide
+const PERL=PER.map(p=>{const a=p.split(' ');const y=a.pop();return [a.join(' '),y];});
+// draws the real total (million baht) above each point
+const valueLabels={id:'valueLabels',afterDatasetsDraw(chart){
+  const ctx=chart.ctx,meta=chart.getDatasetMeta(0),ds=chart.data.datasets[0].data;
+  ctx.save();ctx.font='600 10px "IBM Plex Mono", monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#1C2340';
+  meta.data.forEach((pt,i)=>{ctx.fillText((ds[i]/1e6).toFixed(2),pt.x,pt.y-((pt.options&&pt.options.radius)||5)-4);});
+  ctx.restore();}};
+const yMillion=v=>{const m=v/1e6;return (Number.isInteger(m)?m:m.toFixed(1))+' ล.';};
+const lineLayout={padding:{top:24,right:32,left:4}};
 
-const pd=D.filter(d=>d.v[7]>0).map((d,i)=>({name:d.name,val:d.v[7],color:PC[i%PC.length]}));
+
+new Chart(document.getElementById('trendOv'),{type:'line',plugins:[valueLabels],data:{labels:PERL,datasets:[{data:TOT,borderColor:'#1D5FB4',backgroundColor:'rgba(29,95,180,0.07)',fill:true,tension:.35,pointRadius:PER.map((_,i)=>i===LAST?8:5),pointBackgroundColor:PER.map((_,i)=>i===LAST?'#1A8C5B':'#1D5FB4'),borderWidth:2.5}]},options:{...baseOpts,layout:lineLayout,scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tickC,font:{size:10},callback:yMillion},grid:{color:gridC}}}}});
+
+const pd=D.filter(d=>d.v[LAST]>0).map((d,i)=>({name:d.name,val:d.v[LAST],color:PC[i%PC.length]}));
 const pt=pd.reduce((a,b)=>a+b.val,0);
-new Chart(document.getElementById('pieOv'),{type:'doughnut',data:{labels:pd.map(d=>d.name),datasets:[{data:pd.map(d=>d.val),backgroundColor:pd.map(d=>d.color),borderWidth:2,borderColor:'#fff',hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed.toLocaleString('th-TH')+' บ.'}}}}});
+new Chart(document.getElementById('pieOv'),{type:'doughnut',data:{labels:pd.map(d=>d.name),datasets:[{data:pd.map(d=>d.val),backgroundColor:pd.map(d=>d.color),borderWidth:2,borderColor:'#fff',hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed.toLocaleString('th-TH',{maximumFractionDigits:0})+' บ.'}}}}});
 document.getElementById('pieLeg').innerHTML=pd.map(d=>`<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);"><span style="width:9px;height:9px;border-radius:2px;background:${d.color};flex-shrink:0;"></span>${d.name} ${Math.round(d.val/pt*100)}%</span>`).join('');
 
-// Status cards
 const sc=document.getElementById('statusCards');
 D.filter(d=>d.st!=='none').forEach(d=>{
   const dc=d.diff>0?'pos':d.diff<0?'neg':'zero';
@@ -475,34 +508,36 @@ D.filter(d=>d.st!=='none').forEach(d=>{
   sc.innerHTML+=`<div style="background:${bg};border-radius:10px;padding:13px 15px;border:1px solid ${bc};">
     <div style="font-size:10px;color:var(--text3);margin-bottom:3px;font-family:var(--mono);">${d.loc}</div>
     <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">${d.name}</div>
-    <div style="font-family:var(--mono);font-size:15px;color:var(--blue);margin-bottom:6px;">${fmt(d.v[7])}</div>
+    <div style="font-family:var(--mono);font-size:15px;color:var(--blue);margin-bottom:6px;">${fmt(d.v[LAST])}</div>
     <span class="chip ${SC[d.st]}">${SL[d.st]}</span>
     ${d.diff!==0?`<span style="font-family:var(--mono);font-size:11px;margin-left:6px;" class="${dc}">${fmtd(d.diff)}</span>`:''}
   </div>`;
 });
 
-new Chart(document.getElementById('trendBar'),{type:'bar',data:{labels:PER,datasets:[{data:TOT,backgroundColor:TOT.map((_,i)=>i===7?'#B06010':'rgba(29,95,180,0.45)'),borderRadius:5,borderSkipped:false}]},options:{...baseOpts,scales:{x:{ticks:{color:tickC},grid:{display:false}},y:{ticks:{color:tickC,callback:v=>(v/1e6).toFixed(1)+' ล.'},grid:{color:gridC}}}}});
+new Chart(document.getElementById('trendBar'),{type:'bar',data:{labels:PERL,datasets:[{data:TOT,backgroundColor:TOT.map((_,i)=>i===LAST?'#1A8C5B':'rgba(29,95,180,0.45)'),borderRadius:5,borderSkipped:false}]},options:{...baseOpts,scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{display:false}},y:{ticks:{color:tickC,callback:v=>(v/1e6).toFixed(1)+' ล.'},grid:{color:gridC}}}}});
 
-const t5=D.filter(d=>d.v[7]>0).sort((a,b)=>b.v[7]-a.v[7]).slice(0,5);
+const t5=D.filter(d=>d.v[LAST]>0).sort((a,b)=>b.v[LAST]-a.v[LAST]).slice(0,5);
 const mc=['#1D5FB4','#C0392B','#1A8C5B','#B06010','#6B3FA0'];
 document.getElementById('mlLeg').innerHTML=t5.map((d,i)=>`<div class="li"><div class="lsq" style="background:${mc[i]}"></div>${d.name}</div>`).join('');
-new Chart(document.getElementById('multiLine'),{type:'line',data:{labels:PER,datasets:t5.map((d,i)=>({label:d.name,data:d.v,borderColor:mc[i],backgroundColor:'transparent',tension:.3,pointRadius:4,borderWidth:2}))},options:{...baseOpts,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString('th-TH')+' บ.'}}},scales:{x:{ticks:{color:tickC,font:{size:11}},grid:{display:false}},y:{ticks:{color:tickC,font:{size:10},callback:v=>(v/1e6).toFixed(1)+' ล.'},grid:{color:gridC}}}}});
+new Chart(document.getElementById('multiLine'),{type:'line',data:{labels:PERL,datasets:t5.map((d,i)=>({label:d.name,data:d.v,borderColor:mc[i],backgroundColor:'transparent',tension:.3,pointRadius:4,borderWidth:2}))},options:{...baseOpts,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>PER[i[0].dataIndex],label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString('th-TH',{maximumFractionDigits:0})+' บ.'}}},scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tickC,font:{size:10},callback:v=>(v/1e6).toFixed(1)+' ล.'},grid:{color:gridC}}}}});
 
-const hd=D.filter(d=>d.v[7]>0).sort((a,b)=>b.v[7]-a.v[7]);
-new Chart(document.getElementById('hbar'),{type:'bar',data:{labels:hd.map(d=>d.name),datasets:[{data:hd.map(d=>d.v[7]),backgroundColor:hd.map(d=>BC[d.st]),borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString('th-TH')+' บาท'}}},scales:{x:{ticks:{color:tickC,callback:v=>v.toLocaleString('th-TH')},grid:{color:gridC}},y:{ticks:{color:'#4A5272',font:{size:11}},grid:{display:false}}}}});
+const hd=D.filter(d=>d.v[LAST]>0).sort((a,b)=>b.v[LAST]-a.v[LAST]);
+new Chart(document.getElementById('hbar'),{type:'bar',data:{labels:hd.map(d=>d.name),datasets:[{data:hd.map(d=>d.v[LAST]),backgroundColor:hd.map(d=>BC[d.st]),borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString('th-TH',{maximumFractionDigits:0})+' บาท'}}},scales:{x:{ticks:{color:tickC,callback:v=>v.toLocaleString('th-TH')},grid:{color:gridC}},y:{ticks:{color:'#4A5272',font:{size:11}},grid:{display:false}}}}});
 
+const cdArr=D.filter(d=>d.diff!==0).sort((a,b)=>a.diff-b.diff);
+const mx=Math.max(...cdArr.map(d=>Math.abs(d.diff)));
 const cbEl=document.getElementById('changeBars');
-D.filter(d=>d.diff!==0).sort((a,b)=>a.diff-b.diff).forEach(d=>{
-  const mx=223127,p=Math.round(Math.abs(d.diff)/mx*100);
+cdArr.forEach(d=>{
+  const p=Math.round(Math.abs(d.diff)/mx*100);
   cbEl.innerHTML+=`<div class="brow"><span class="bname">${d.name}</span><div class="btrack"><div class="bfill" style="width:${p}%;background:${d.diff>0?'#1A8C5B':'#C0392B'};"></div></div><span class="bamt ${d.diff>0?'pos':'neg'}">${fmtd(d.diff)}</span></div>`;
 });
 
 const tb=document.getElementById('tblBody');
 D.forEach(d=>{
   const dc=d.diff>0?'pos':d.diff<0?'neg':'zero';
-  tb.innerHTML+=`<tr><td style="color:var(--text3);">${d.n}.</td><td style="color:var(--text);font-weight:500;">${d.name}</td><td><span class="chip ${SC[d.st]}">${SL[d.st]}</span></td>${d.v.slice(0,7).map(v=>`<td>${fmt(v)}</td>`).join('')}<td class="new-col">${fmt(d.v[7])}</td><td class="${dc}">${fmtd(d.diff)}</td></tr>`;
+  tb.innerHTML+=`<tr><td style="color:var(--text3);">${d.n}.</td><td style="color:var(--text);font-weight:500;">${d.name}</td><td><span class="chip ${SC[d.st]}">${SL[d.st]}</span></td>${d.v.slice(0,LAST).map(v=>`<td>${fmt(v)}</td>`).join('')}<td class="new-col">${fmt(d.v[LAST])}</td><td class="${dc}">${fmtd(d.diff)}</td></tr>`;
 });
-tb.innerHTML+=`<tr class="trow"><td colspan="3" style="text-align:left;">รวมทั้งหมด</td>${TOT.slice(0,7).map(v=>`<td>${v.toLocaleString('th-TH')}</td>`).join('')}<td class="new-col">${TOT[7].toLocaleString('th-TH')}</td><td class="neg">-233,185</td></tr>`;
+tb.innerHTML+=`<tr class="trow"><td colspan="3" style="text-align:left;">รวมทั้งหมด</td>${TOT.slice(0,LAST).map(v=>`<td>${v.toLocaleString('th-TH')}</td>`).join('')}<td class="new-col">${TOT[LAST].toLocaleString('th-TH')}</td><td class="neg">-15,771</td></tr>`;
 </script>
 </body>
 </html>
